@@ -30,7 +30,7 @@
       
         <property name="URL" value="jdbc:postgresql://localhost:5432/test_db"/>
         <property name="User" value="postgres"/>
-        <property name="Password" value="root"/>
+        <property name="Password" value=""/>
     </jdbc-connection-pool>
   
     <!-- Recurso JDBC (DataSource) associado ao Pool e habilitado para JTA -->
