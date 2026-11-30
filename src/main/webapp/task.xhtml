@@ -1,0 +1,167 @@
+<ui:composition template="/templates/layout.xhtml" 
+                xmlns:jsf="jakarta.faces" 
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html">
+
+    <!-- Define o título da página no template -->
+    <ui:define name="titulo">Gerenciamento de Tarefas</ui:define>
+
+    <!-- Define o conteúdo principal da tela -->
+    <ui:define name="content">
+
+        <f:metadata>
+            <f:viewParam name="id" value="#{taskBean.taskId}" />
+            <f:viewAction action="#{taskBean.carregarPorId}" />
+        </f:metadata>
+
+        <form jsf:id="formTask" class="needs-validation">
+
+            <div class="container-fluid px-0">
+
+                <!-- Barra de Ações e Pesquisa -->
+                <div class="navbar navbar-expand-lg bg-body-tertiary border-bottom mb-4 px-3 rounded shadow-sm">
+                    <div class="container-fluid d-flex justify-content-between align-items-center p-0">
+
+                        <!-- Grupo de Botões de Ação -->
+                        <div class="d-flex gap-2">
+                            <!-- Botão Salvar -->
+                            <button jsf:id="btnSalvar"
+                                    type="submit"
+                                    jsf:actionListener="#{taskBean.salvar}"
+                                    class="btn btn-primary d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>Salvar</span>
+                            </button>
+
+                            <!-- Botão Nova/Limpar -->
+                            <button jsf:id="btnNovo"
+                                    type="button"
+                                    jsf:immediate="true"
+                                    jsf:action="#{taskBean.novaTask}"
+                                    class="btn btn-outline-success d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-plus-square"></i>
+                                <span>Nova/Limpar</span>
+                                <f:ajax execute="@this" render="@form" resetValues="true"/>
+                            </button>
+
+                            <!-- Botão Excluir -->
+                            <button jsf:id="btExcluir"
+                                    type="button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalConfirmacao"
+                                    data-bs-idbtn="btExcluir"
+                                    data-bs-mensagem="Deseja realmente excluir a tarefa '#{taskBean.task.titulo}'?"
+                                    jsf:action="#{taskBean.excluir}"
+                                    jsf:immediate="true"
+                                    class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+
+                        <!-- Autocomplete de Pesquisa na Navbar -->
+                        <div class="position-relative flex-grow-1" style="max-width: 450px;">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input jsf:id="txtPesquisaNav"
+                                       type="text"
+                                       class="form-control"
+                                       placeholder="Pesquisar tarefa..."
+                                       autocomplete="off"
+                                       value="#{taskBean.termoBusca}"
+                                       onfocus="this.select();">
+                                    <f:ajax event="keyup" 
+                                            delay="300" 
+                                            execute="@this" 
+                                            render="painelSugestoes" 
+                                            listener="#{taskBean.filtrarSugestoes}" />
+                                </input>
+                            </div>
+
+                            <div jsf:id="painelSugestoes">
+                                <ul class="dropdown-menu show w-100 shadow mt-1" 
+                                    jsf:rendered="#{not empty taskBean.tasks}"
+                                    style="max-height: 250px; overflow-y: auto;">
+                                    <ui:repeat value="#{taskBean.sugestoes}" var="t">
+                                        <li>
+                                            <button jsf:id="btnSelectTask" 
+                                                    type="button" class="dropdown-item py-2">
+                                                <strong>#{t.titulo}</strong> 
+                                                <small class="text-muted ms-2">(#{t.status})</small>
+                                                <f:ajax execute="@this" 
+                                                        render="@form" 
+                                                        listener="#{taskBean.selecionarTask(t)}" />
+                                            </button>
+                                        </li>
+                                    </ui:repeat>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Card Principal com Formulário de Cadastro/Edição -->
+                <div class="card shadow-sm border-0 mb-2">
+                    <div class="card-header fw-bold py-3">
+                        Detalhes da Tarefa
+                    </div>
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <!-- Título da Tarefa -->
+                            <div class="col-md-8">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" jsf:id="titulo" value="#{taskBean.task.titulo}" 
+                                       jsf:required="true" class="form-control" placeholder="Ex: Atualizar relatório mensal..." />
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-4">
+                                <label for="status" class="form-label">Status</label>
+                                <h:selectOneMenu id="status" value="#{taskBean.task.status}" styleClass="form-select">
+                                    <f:selectItem itemLabel="Pendente" itemValue="PENDENTE" />
+                                    <f:selectItem itemLabel="Em Andamento" itemValue="EM_ANDAMENTO" />
+                                    <f:selectItem itemLabel="Concluída" itemValue="CONCLUIDA" />
+                                </h:selectOneMenu>
+                            </div>
+
+                            <!-- Prioridade -->
+                            <div class="col-md-4">
+                                <label for="prioridade" class="form-label">Prioridade</label>
+                                <h:selectOneMenu id="prioridade" value="#{taskBean.task.prioridade}" styleClass="form-select">
+                                    <f:selectItem itemLabel="Baixa" itemValue="BAIXA" />
+                                    <f:selectItem itemLabel="Média" itemValue="MEDIA" />
+                                    <f:selectItem itemLabel="Alta" itemValue="ALTA" />
+                                </h:selectOneMenu>
+                            </div>
+
+                            <!-- Data de Vencimento / Prazo -->
+                            <div class="col-md-4">
+                                <label for="prazo" class="form-label">Prazo</label>
+                                <input type="date" jsf:id="prazo" value="#{taskBean.task.prazo}" class="form-control">
+                                    <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                                </input>
+                            </div>
+
+                            <!-- Descrição -->
+                            <div class="col-12">
+                                <label for="descricao" class="form-label">Descrição</label>
+                                <textarea jsf:id="descricao" value="#{taskBean.task.descricao}" 
+                                          class="form-control" rows="4" 
+                                          placeholder="Descreva os detalhes ou passos necessários para concluir a tarefa..."></textarea>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </form>
+
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+    <!-- Define Persistence Unit -->
+    <persistence-unit name="pu" transaction-type="JTA">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <jta-data-source>java:app/jdbc/PostgresJtaDS</jta-data-source>
+        
+        <class>com.github.rjsilva90.mavenproject1.Task</class>
+        <properties>
+            
+            <!-- Criação/atualização automática das tabelas -->
+            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+            
+            <!-- Log de SQL no console para depuração -->
+            <property name="hibernate.show_sql" value="true"/>
+            <!--<property name="hibernate.format_sql" value="true"/>-->
+            
+            <!-- Alias oficial no Hibernate 7 para o GlassFish -->
+            <property name="hibernate.transaction.jta.platform" value="GlassFish"/>
+        </properties>
+    </persistence-unit>
+</persistence>

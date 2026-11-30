@@ -1,0 +1,54 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 11 de out. de 2026, 16:00:59
+    Author     : rjsilva
+*/
+
+/* 1. Força a cor do tema no estado NORMAL do input */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] input {
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+    border-color: var(--bs-border-color) !important;
+}
+
+/* 2. Mantém a integridade quando o input recebe FOCO (:focus) */
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus,
+[data-bs-theme="dark"] input:focus {
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+    border-color: var(--bs-focus-ring-color, #86b7fe) !important;
+}
+
+/* 3. Neutraliza o Autofill do Navegador no Modo Escuro */
+[data-bs-theme="dark"] input:-webkit-autofill,
+[data-bs-theme="dark"] input:-webkit-autofill:hover, 
+[data-bs-theme="dark"] input:-webkit-autofill:focus,
+[data-bs-theme="dark"] textarea:-webkit-autofill,
+[data-bs-theme="dark"] select:-webkit-autofill {
+    -webkit-text-fill-color: var(--bs-body-color) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--bs-body-bg) inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+
+/* ==========================================================================
+   EFEITO HOVER DOS ITENS DO MENU OFF-CANVAS
+   ========================================================================== */
+
+.hover-bg {
+    color: var(--bs-body-color) !important;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+/* Estado Hover / Focus */
+.hover-bg:hover,
+.hover-bg:focus {
+    background-color: var(--bs-secondary-bg) !important;
+    color: var(--bs-primary) !important;
+}
